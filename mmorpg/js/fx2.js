@@ -108,3 +108,5 @@ const _learn=learnSkill;learnSkill=function(id){const before=me.skills[id]|0;con
 /* pre-build in idle time so the first cast never hitches */
 for(const id in PXFX)if(!FXD[id]){Object.defineProperty(FXN,id,{enumerable:true,configurable:true,get(){return pxSheet(id)}});if(!id.startsWith('pj_')&&!id.startsWith('st_'))Object.defineProperty(FXN,'sk_'+id,{enumerable:true,configurable:true,get(){return pxSheet(id)}})}
 (function warm(){const ids=Object.keys(FXD);let i=0;const step=()=>{if(i>=ids.length)return;{const k=ids[i++];void FXN['sk_'+k];if(typeof PXFX!=="undefined"&&PXFX[k])pxSheet(k)};setTimeout(step,60)};setTimeout(step,1500);for(const id in PXFX)if(!FXD[id])pxSheet(id)})();
+/* persistent barrier bubble while the Kyrie shield still has HP */
+{const _dp=drawPlayer;drawPlayer=function(x,y,spec,anim,f,dir,flip,name,hp,mhp,isMe,extra){_dp.apply(this,arguments);try{const b=isMe&&me.buffs.kyrie;if(b&&b.until>G.T&&(b.shield||0)>0)drawStatusFx('kyrie_l',x,y+14)}catch(e){}}}
