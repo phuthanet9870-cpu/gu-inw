@@ -91,6 +91,7 @@ input[type=text],input:not([type]),select{background:#0e0818;border:1px solid va
 @media(max-width:700px){#xt{display:none}.orb{width:60px;height:60px}.slot{width:36px;height:36px}.slot .ic{width:24px;height:24px}#chat{width:44vw}#log{height:80px}.mb{min-width:36px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="css/ui2.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -104,6 +105,7 @@ input[type=text],input:not([type]),select{background:#0e0818;border:1px solid va
  <div id="chat" style="position:fixed"><div id="log"></div><input id="ci" maxlength="120" placeholder="Enter = แชท  ·  /help" autocomplete="off"></div>
  <div id="menu" style="position:fixed">
   <button class="mb" id="gmbtn" data-a="win:adm" style="display:none;border-color:var(--red)">⚙<span>แอดมิน</span></button>
+  <button class="mb" id="autobtn" data-a="win:auto"><span>AUTO</span><span class="small mute">T</span></button>
   <button class="mb" data-a="win:sys"><span>ระบบ</span><span class="small mute">Y</span></button>
   <button class="mb" data-a="win:comp"><span>สหาย</span><span class="small mute">O</span></button>
   <button class="mb" data-a="win:party"><span>ปาร์ตี้</span><span class="small mute">P</span></button>
@@ -130,6 +132,8 @@ input[type=text],input:not([type]),select{background:#0e0818;border:1px solid va
 <script src="js/sys2.js"></script>
 <script src="fx/manifest.js"></script>
 <script src="js/fx2.js"></script>
+<script src="js/auto.js"></script>
 <script src="js/art2.js"></script>
+<script src="js/ui2.js"></script>
 </body>
 </html>
