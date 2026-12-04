@@ -221,12 +221,15 @@ function useSkill(id){
  if(ct>40){me.cast={id,lv,start:G.T,end:G.T+ct/1000,tgt,pos};me.dest=null;return}
  resolveSkill(id,lv,tgt,pos)}
 /* travelling projectiles drawn from pixelfx sheets, impact effect plays on arrival */
-const FXSHOT={ember:['pj_ember',460,5],frost:['pj_frost',520,1],gale:['pj_gale',1100,1],volley:['pj_arrow',760,2],sharparrow:['pj_arrow',1000,1],falcon:['pj_falcon',520,1],pulse:['pj_orb',420,1]};
+const FXMULTI={meteor:'meteor1',thunder:'thunder1'};
+const FXSHOT={ember:['pj_ember',460,8],frost:['pj_frost',520,8],gale:['pj_gale',1100,8],volley:['pj_arrow',760,2],sharparrow:['pj_arrow',1000,1],falcon:['pj_falcon',520,1],pulse:['pj_orb',420,1]};
 G.vproj=[];
-function fxShot(id,lv,tgt,s,size){const [sheet,sp,mx]=FXSHOT[id],n=id==='ember'?Math.min(lv,mx):mx;
- for(let i=0;i<n;i++)setTimeout(()=>{if(G.id===undefined||!me)return;const fx=me.x,fy=me.y-18,tx=tgt.x,ty=tgt.y-16-(n>1?(i-(n-1)/2)*7:0);G.vproj.push({sheet,x:fx,y:fy,tx,ty,sp,t:0,map:G.id,imp:()=>sprFx(s.fx,tgt.x,tgt.y-6,i===n-1?size:size*.75,.7)})},i*(id==='ember'?120:90))}
+function fxShot(id,lv,tgt,s,size){const [sheet,sp,mx]=FXSHOT[id],n=(id==='ember'||id==='frost'||id==='gale')?Math.min(lv,mx):mx;
+ for(let i=0;i<n;i++)setTimeout(()=>{if(G.id===undefined||!me)return;const fx=me.x,fy=me.y-18,tx=tgt.x,ty=tgt.y-16-(n>1?(i-(n-1)/2)*7:0);G.vproj.push({sheet,x:fx,y:fy,tx,ty,sp,t:0,map:G.id,imp:()=>sprFx(s.fx,tgt.x,tgt.y-6,i===n-1?size:size*.6,.7)})},i*(id==='ember'?120:90))}
 function updVproj(dt){for(let i=G.vproj.length-1;i>=0;i--){const p=G.vproj[i];p.t+=dt;if(p.map!==G.id){G.vproj.splice(i,1);continue}const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),st=p.sp*dt;p.ang=Math.atan2(dy,dx);if(d<=st){p.imp();G.vproj.splice(i,1)}else{p.x+=dx/d*st;p.y+=dy/d*st}}}
+function drawStatusFx(k,x,y){const sh=FXN[k];if(!sh)return;const fr=Math.floor(G.T*(sh.fps||16))%sh.n,col=fr%sh.cols,row=(fr/sh.cols)|0;ctx.drawImage(sh.cv,col*sh.cw,row*sh.ch,sh.cw,sh.ch,x-sh.ox,y-sh.oy,sh.cw,sh.ch)}
 function drawVproj(){for(const p of G.vproj){const sh=FXN[p.sheet];if(!sh)continue;const fr=Math.floor(p.t*(sh.fps||16))%sh.n,col=fr%sh.cols,row=(fr/sh.cols)|0;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang||0);ctx.drawImage(sh.cv,col*sh.cw,row*sh.ch,sh.cw,sh.ch,-sh.ox*1.1,-sh.oy*1.1,sh.cw*1.1,sh.ch*1.1);ctx.restore()}}
+function allyFx(fx,r,sz,life){for(const p of G.peers.values())if(me.pt&&p.pt===me.pt&&p.map===G.id&&Math.hypot(p.x-me.x,p.y-me.y)<(r||180))sprFx(fx,p.x,p.y,sz,life,0,true)}
 function nearestMob(r){let b=null,bd=r;for(const m of G.mobs){if(!m.alive)continue;const d=dist(m,me);if(d<bd){bd=d;b=m}}return b}
 function currentAmmo(){return me.inv.find(i=>D(i).type==='ammo')}
 function partyNear(r){const out=[];if(me.pt)for(const p of G.peers.values())if(p.pt===me.pt&&p.map===G.id&&Math.hypot(p.x-me.x,p.y-me.y)<(r||180))out.push(p.uid);return out}
@@ -234,8 +237,8 @@ function resolveSkill(id,lv,tgt,pos){
  const s=SKILLS[id];me.sp-=s.sp(lv);me.cd[id]=G.T+Math.max(s.cd,300)/1000*Math.max(.6,1-(P.aspd-150)/200);if(s.cost)me.zeny-=s.cost(lv);
  if(me.hidden&&s.t!=='buff'&&id!=='hide')setHidden(false);
  const near=partyNear(s.aoe||180);
- if(s.t==='heal'){const amt=Math.floor(s.amt(lv,P));me.hp=Math.min(P.maxhp,me.hp+amt);flt(me.x,me.y-34,'+'+amt,'#6dffa8');sprFx(s.fx,me.x,me.y,90,.8);if(s.tgt==='ally'&&near.length&&G.room)G.room.emit('party',{uid:G.UID,k:'heal',to:near,amt})}
- else if(s.t==='buff'){const dur=s.dur(lv);const ex=s.buff==='kyrie'?{shield:150+lv*120}:null;applyBuff(s.buff,lv,dur,ex);sprFx(s.fx,me.x,me.y,100,.8);if(id==='cloakb'||s.buff==='cloak')me.hidden=true;if(s.tgt==='ally'&&near.length&&G.room)G.room.emit('party',{uid:G.UID,k:'buff',to:near,buff:s.buff,lv,dur})}
+ if(s.t==='heal'){const amt=Math.floor(s.amt(lv,P));me.hp=Math.min(P.maxhp,me.hp+amt);flt(me.x,me.y-34,'+'+amt,'#6dffa8');sprFx(s.fx,me.x,me.y,90,.8);if(s.tgt==='ally')allyFx(s.fx,s.aoe,90,.8);if(s.tgt==='ally'&&near.length&&G.room)G.room.emit('party',{uid:G.UID,k:'heal',to:near,amt})}
+ else if(s.t==='buff'){const dur=s.dur(lv);const ex=s.buff==='kyrie'?{shield:150+lv*120}:null;applyBuff(s.buff,lv,dur,ex);sprFx(s.fx,me.x,me.y,100,.8);if(s.tgt==='ally')allyFx(s.fx,s.aoe,100,.8);if(id==='cloakb'||s.buff==='cloak')me.hidden=true;if(s.tgt==='ally'&&near.length&&G.room)G.room.emit('party',{uid:G.UID,k:'buff',to:near,buff:s.buff,lv,dur})}
  else if(s.t==='misc'){
   if(id==='taunt'){const m=tgt;m.agro=true;m.state='chase';m.debuff={def:.1+.05*lv,until:G.T+10+lv*2};sprFx(s.fx,m.x,m.y-m.r*.4,110,.9);flt(m.x,m.y-m.r-10,'TAUNT','#ff8a5a')}
   else if(id==='cure'){clearStatus();sprFx(s.fx,me.x,me.y,100,.9);uiChat('ล้างสถานะผิดปกติ','#6dffa8')}
@@ -249,7 +252,9 @@ function resolveSkill(id,lv,tgt,pos){
     const res=s.t==='magic'?magicDamage(m,mult,s.ele||'neutral'):physDamage(m,mult,{ele:s.ele,ammoAtk:ad?ad.atk:0,ammoEle:ad&&ad.ele,noMiss:id==='sharparrow'||s.t==='phys'&&false});dealToMob(m,res)},h*110)}
    if(s.st){const c=s.st.c(lv);if(c>0)addMobStatus(m,s.st.k,s.st.d,c)}}
   if(s.ranged&&am){takeItem(am.id,1);if(!currentAmmo())toast('ลูกธนูหมด')}
-  const size=aoe?aoe*2.6:120;if(FXSHOT[id]&&tgt&&typeof PXFX!=='undefined'&&PXFX[FXSHOT[id][0]])fxShot(id,lv,tgt,s,size);else sprFx(s.fx,aoe?cx:cx,aoe?cy:cy-6,size,({meteor:1.1,thunder:.9,blizzard:1.1,rain:1.1,hammerfall:.95,falcon:.9,sharparrow:.8,sonic:.8})[id]||.7);
+  let size=aoe?aoe*2.6:120;const px=typeof PXFX!=='undefined'&&PXFX[id];if(aoe&&px&&px.r)size=aoe/px.r*150;
+  if(FXMULTI[id]&&px&&PXFX[FXMULTI[id]]){const nh=s.hits?s.hits(lv):1;for(let i=0;i<nh;i++)setTimeout(()=>{if(!me)return;const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*aoe*.75;sprFx('sk_'+FXMULTI[id],cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8,150,.9)},i*(id==='meteor'?170:130))}
+  else if(FXSHOT[id]&&tgt&&typeof PXFX!=='undefined'&&PXFX[FXSHOT[id][0]])fxShot(id,lv,tgt,s,size);else sprFx(s.fx,aoe?cx:cx,aoe?cy:cy-6,size,({meteor:1.1,thunder:.9,blizzard:1.1,rain:1.1,hammerfall:.95,falcon:.9,sharparrow:.8,sonic:.8})[id]||.7);
   if(!list.length&&aoe)flt(cx,cy-10,'—','#888')}
  beep(300+Math.random()*200,.1,.04);uiDirty()}
 function attackStep(dt){
@@ -359,7 +364,7 @@ function render(){
  ctx.drawImage(G.baked.cv,0,0);
  const vis=(x,y,m)=>x>cx-(m||70)&&x<cx+vw+(m||70)&&y>cy-(m||70)&&y<cy+vh+(m||70);
  // zones, warps
- for(const z of G.zones){const f={s:'rune',x:z.x,y:z.y,sz:z.r*2.6,t:(G.T*.9)%1,life:1};drawFx(f)}
+ for(const z of G.zones){const zs=FXN.sanct_z,f=zs?{s:'sanct_z',x:z.x,y:z.y-22,sz:z.r/zs.r*150,t:(G.T*.9)%1,life:1}:{s:'rune',x:z.x,y:z.y,sz:z.r*2.6,t:(G.T*.9)%1,life:1};drawFx(f)}
  for(const w of G.def.warps){const x=w.x*TS+16,y=w.y*TS+16;if(vis(x,y)){drawFx({s:'warp',x,y:y-4,sz:84,t:(G.T*.8)%1,life:1});plate(MAPS[w.to].th,x,y-40,'#bfe4ff')}}
  // drops
  for(const dr of G.drops){if(!vis(dr.x,dr.y))continue;const bob=Math.sin(G.T*4+dr.x)*2;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(dr.x,dr.y+8,8,3,0,0,7);ctx.fill();
@@ -374,7 +379,7 @@ function render(){
   if(mobHasStatus(m,'freeze')){ctx.fillStyle='rgba(150,230,255,.45)';ctx.fillRect(m.x-r,m.y-r,r*2,r*2)}
   if(me.target===m){ctx.strokeStyle='#ff5a5a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y+r*.7,r+4,r*.55,0,0,7);ctx.stroke()}
   if(m.hp<m.mhp||me.target===m){const w=Math.max(30,r*2);ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(m.x-w/2-1,m.y-.9*sz+6,w+2,6);ctx.fillStyle=m.def.boss?'#ff9a2a':'#e0463d';ctx.fillRect(m.x-w/2,m.y-.9*sz+7,w*clamp(m.hp/m.mhp,0,1),4);plate(m.def.n+' Lv'+m.def.lv,m.x,m.y-.9*sz-6,m.def.lv>me.bl+5?'#ff8a8a':'#ffe9a8')}
-  let k=0;for(const s in m.status)if(m.status[s]>G.T){ctx.fillStyle=STATUS_COL[s];ctx.fillRect(m.x-14+k*8,m.y-.9*sz+14,6,6);k++}}});
+  let k=0;for(const s in m.status)if(m.status[s]>G.T){ctx.fillStyle=STATUS_COL[s];ctx.fillRect(m.x-14+k*8,m.y-.9*sz+14,6,6);k++};for(const s in m.status)if(m.status[s]>G.T)drawStatusFx('st_'+s,m.x,s==='freeze'?m.y+m.r*.4:s==='poison'||s==='slow'?m.y+m.r*.3:m.y-.9*sz+2)}});
  for(const p of G.peers.values())if(p.map===G.id&&vis(p.dx,p.dy)){list.push({y:p.dy,f:()=>{const spec=lookSpec({job:p.job,wt:p.wt,hs:p.hs,hc:p.hc,hg:p.hg,sh:p.sh});ctx.globalAlpha=p.hid?.4:1;drawPlayer(p.dx,p.dy,spec,p.mv?'w':'i',p.mv?Math.floor(G.T*9)%4:Math.floor(G.T*2.5)%4,p.dir||'d',!!p.flip,p.n+(p.pt&&p.pt===me.pt?' ♦':''),p.hp,p.mhp,false,{bubble:p.bubble&&p.bubble.until>G.T?p.bubble:null});ctx.globalAlpha=1}})}
  if(me.alive)list.push({y:me.y,f:()=>{
   let anim='i',fr=Math.floor(G.T*2.5)%4;if(me.swing>0){anim='a';fr=Math.min(3,Math.floor((1-me.swing/.22)*4))}else if(me.moving){anim='w';fr=Math.floor(G.T*9)%4}

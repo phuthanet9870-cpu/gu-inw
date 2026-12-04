@@ -130,6 +130,27 @@ for(let i=0;i<7;i++){const y=-56+i*8,s=(u*3+rand(i,2))%1,x=44-s*88;p.line(x,y,x+
 agiup:["Swift Wind","leaf",1.2,`const g=env(u,.1,.78);for(let k=0;k<3;k++){for(let j=0;j<44;j++){const q=j/44,a=u*7+q*7+k*2.1,r=10+q*24,y=-4-q*78+ (k-1)*0;p.dot(Math.cos(a)*r,y+Math.sin(a)*r*.3,q>.8?WHITE:C[5+(k%2)],g*(1-q)*1.1);p.dot(Math.cos(a)*r+1,y+Math.sin(a)*r*.3,C[4],g*(1-q)*.6)}}
 for(let i=0;i<8;i++){const y=-70+i*9,s=(u*3+rand(i,3))%1,x=-50+s*100;p.line(x,y,x-20,y,C[6],Math.sin(s*Math.PI)*g);p.dot(x,y,WHITE,Math.sin(s*Math.PI)*g)}
 for(let i=0;i<6;i++){const s=(u*1.5+i/6)%1,a=i*1.9;p.tri(Math.cos(a)*30,-10-s*70,Math.cos(a)*30+5,-6-s*70,Math.cos(a)*30+2,-14-s*70,C[6],Math.sin(s*Math.PI)*g)}ringOut(p,u,C,{r:40,c:6});p.glow(0,-30,34,C[4],.28*g);`],
+
+sweep:["Sweeping Strike","metal",.9,`const e=seg(u,.04,.5),A=1-seg(u,.5,1);const R=66,sq=.42,y0=-24;
+for(let k=0;k<3;k++){const rr=R-k*7;const head=-1.6+TAU*1.05*e;for(let i=0;i<46;i++){const q=i/46,an=head-q*3.6;if(head-q*3.6<-1.6)continue;const th=(1-q)*(5-k*1.2)+.6;for(let t=-th;t<=th;t+=.7){const x=Math.cos(an)*(rr+t),y=y0+Math.sin(an)*(rr+t)*sq;const front=Math.sin(an)>0;p.dot(x,y-(k*2),q<.18?WHITE:q<.5?C[7-k]:C[5-k],A*(1-q*.85))}}}
+const an=-1.6+TAU*1.05*e;if(e>0&&e<1){spark(p,Math.cos(an)*R,y0+Math.sin(an)*R*sq,8,WHITE,1);p.glow(Math.cos(an)*R,y0+Math.sin(an)*R*sq,14,C[6],.6)}
+for(let i=0;i<14;i++){const a=rand(i,1)*TAU,d=R*(.5+.6*rand(i,2))*ease.outCubic(e);p.dot(Math.cos(a)*d,y0+Math.sin(a)*d*sq,i%2?C[6]:WHITE,A)}ringOut(p,u,C,{y:-4,r:R+6,sq,c:5,d:.3,w:2});`],
+crush:["Crushing Blow","stone",.8,`slashArc(p,u,C,{r:44,y:-32,a0:-2.7,a1:.5,w:11,c:6});const t=seg(u,.3,.9);if(t>0){p.glow(0,-30,30*(1-t)+10,C[6],.8*(1-t));if(t<.35)star(p,0,-30,30*(1-t/.35)+4,WHITE,1,.4);for(let i=0;i<8;i++){const a=-Math.PI*(.1+.8*rand(i,1)),s=40*rand(i,2)+14;p.rect(Math.cos(a)*s*t*1.4,-24+Math.sin(a)*s*t+80*t*t,3,3,i%2?C[5]:C[7],1-t)}}ringOut(p,u,C,{y:-6,r:50,c:5,d:.3});`],
+hammerfall:["Hammer Fall","metal",1.0,`const e=seg(u,0,.3);if(e<1){const y=-150+142*e*e;p.rect(-16,y-14,32,20,C[5],1);p.rect(-16,y-14,32,5,WHITE,.9);p.rect(-16,y+2,32,4,C[3],1);p.rect(-3,y+6,6,40,C[2],1);p.glow(0,y,20,C[6],.5)}
+impact(p,u,C,{t0:.3,r:72,c:6});const t=seg(u,.3,.9);for(let i=0;i<8;i++){const a=i*TAU/8+.2,d=70*ease.outCubic(t);p.line(0,0,Math.cos(a)*d,Math.sin(a)*d*.3,C[1],(1-t)*.9);p.line(0,1,Math.cos(a)*d*.9,Math.sin(a)*d*.27+1,C[6],(1-t)*.6)}`],
+frost:["Frost Shard","ice",.9,`const A=env(u,.05,.6);p.glow(0,-30,26+26*seg(u,0,.25),C[5],.6*(1-seg(u,.2,.9)));if(u<.2)star(p,0,-30,20*(1-u/.2)+3,WHITE,1,.8);
+for(let i=0;i<9;i++){const a=-Math.PI*(.05+.9*rand(i,1)),s=seg(u,.02,.8),L=(14+20*rand(i,2))*ease.outCubic(s),x=Math.cos(a)*26*ease.outCubic(s),y=-26+Math.sin(a)*26*ease.outCubic(s)*.8+22*s*s;shard(p,x,y,a,L*.5,3,i%2?C[6]:C[5],1-s*.8);}
+ringOut(p,u,C,{y:-26,r:36,sq:.9,c:6,d:.03});for(let i=0;i<10;i++){const s=(u*1.2+rand(i,1))%1;p.dot((rand(i,2)-.5)*50,-50+s*50,i%2?WHITE:C[6],Math.sin(s*Math.PI)*A)}`],
+quick:["Fury Quicken","volt",1.1,`const g=env(u,.1,.78);for(let k=0;k<3;k++){const s=(u*1.6+k/3)%1,y=-8-s*84,a=Math.sin(s*Math.PI)*g;for(const d of [-1,1]){p.line(d*12,y,0,y-9,C[6],a);p.line(d*12,y+1,0,y-8,WHITE,a*.8)}p.line(-12,y-9,0,y-18,C[5],a);p.line(12,y-9,0,y-18,C[5],a)}
+for(let i=0;i<3;i++){const x=-18+i*18,ph=Math.sin(u*TAU*4+i*2);const a=g*(.25+.35*(i==1?1:0));slashArc(p,(u*3.2)%1,C,{r:30,y:-30,a0:-2.2,a1:-.4,w:5,c:6})}
+ringOut(p,u,C,{r:40,c:6});p.glow(0,-30,34,C[4],.3*g);for(let i=0;i<10;i++){const s=(u*2+rand(i,1))%1;p.line(-50+rand(i,2)*100,-s*80,-50+rand(i,2)*100,-s*80-12,C[6],Math.sin(s*Math.PI)*g*.7)}`],
+adrenaline:["Adrenaline Rush","blood",1.2,`const g=env(u,.1,.78),b=1+.12*Math.sin(u*TAU*4);p.glow(0,-30,52*b,C[3],.5*g);for(let k=0;k<3;k++)ringOut(p,u,C,{y:-30,r:48,sq:1,c:5,d:k*.16});
+for(let k=0;k<4;k++){const s=(u*2+k/4)%1,y=-4-s*86,a=Math.sin(s*Math.PI)*g;for(const d of [-1,1]){p.line(d*14,y,0,y-10,C[6],a);p.line(d*14,y+1,0,y-9,WHITE,a*.8)}}
+for(let i=0;i<16;i++){const a=rand(i,1)*TAU,s=(u*1.8+rand(i,2))%1,d=10+s*34;p.line(Math.cos(a)*d,-30+Math.sin(a)*d,Math.cos(a)*(d+7),-30+Math.sin(a)*(d+7),i%2?C[6]:C[7],Math.sin(s*Math.PI)*g)}
+slashArc(p,(u*2.6)%1,C,{r:26,y:-30,a0:-2.6,a1:-.2,w:6,c:6});slashArc(p,(u*2.6+.5)%1,C,{r:26,y:-30,a0:-.2,a1:-2.6,w:6,c:5,flip:-1});`],
+meteor1:["Single meteor","fire",.9,`const e=seg(u,0,.4);if(e<1){const x=-46*(1-e),y=-150*(1-e)-6,s=7;for(let i=1;i<16;i++)p.disc(x-i*1.1*1.3,y-i*3.8,s*(1-i/18),C[2+(i%4)],.75-i*.04);p.disc(x,y,s,C[6],1);p.disc(x+1,y,s*.55,WHITE,1);p.glow(x,y,s*3,C[5],.6)}
+impact(p,u,C,{t0:.4,r:48,c:6,y:-2});const t=seg(u,.4,1);for(let i=0;i<6;i++){const h=(14+rand(i,1)*18)*Math.sin(t*Math.PI),x=(i-2.5)*7;for(let j=0;j<h;j++)p.dot(x+Math.sin(u*20+i)*2,-j-1,j>h*.7?C[7]:C[5],1)}`],
+thunder1:["Single lightning strike","electric",.7,`bolt(p,u,C,{x:0,t0:.05,t1:.28,seed:2,c:6});if(u>.05&&u<.3){p.glow(0,-60,50,C[4],.4*(1-seg(u,.1,.3)))}impact(p,u,C,{t0:.08,r:42,c:6,y:-2});for(let i=0;i<5;i++){const s=seg(u,.1,.7),a=-Math.PI*(.15+.7*rand(i,1));spark(p,Math.cos(a)*26*s,-4+Math.sin(a)*34*s,4*(1-s),WHITE,1-s)}`],
 };
 for(const [id,[name,pal,dur,body]] of Object.entries(S)){
  const src=`import { spark, star, eRing, mk, rays, ringOut, motes, column, orbit, slashArc, fall, impact, rune, bolt, heart, crossG, shard } from "./_kit.js";
@@ -155,5 +176,22 @@ for(const [id,[name,pal,dur,body]] of Object.entries(PJ)){
 import { ease, clamp, TAU, WHITE, rand } from "../../core/index.js";
 const e = mk(${JSON.stringify(name)}, ${JSON.stringify(name)}, ${JSON.stringify(pal)}, ${dur}, (p,u,C)=>{${body}});
 export const meta = { ...e.meta, size:[64,32], origin:[32,16], loop:true, bg:"dark" }; export const draw = e.draw;
+`;
+ writeFileSync(D+id+".js",src);}
+const LOOP={
+sanct_z:["Sanctuary zone","holy",1.2,[160,144],[80,112],`eRing(p,0,-4,62,62*.34,C[6],1,2);eRing(p,0,-4,50,50*.34,C[5],.8,1);for(let i=0;i<6;i++){const a=i*TAU/6,a2=a+TAU/6*2;p.line(Math.cos(a)*50,-4+Math.sin(a)*50*.34,Math.cos(a2)*50,-4+Math.sin(a2)*50*.34,C[5],.7)}p.glow(0,-4,56,C[3],.3);
+for(let i=0;i<16;i++){const s=(u+rand(i,1))%1,a=rand(i,2)*TAU,r=rand(i,3)*52,x=Math.cos(a)*r,y0=-4+Math.sin(a)*r*.34,h=s*46;p.line(x,y0,x,y0-h,C[6],Math.sin(s*Math.PI)*.8);p.dot(x,y0-h,WHITE,Math.sin(s*Math.PI))}crossG(p,0,-30+Math.sin(u*TAU)*2,0,C[6],0);`],
+kyrie_l:["Barrier aura","holy",1.6,[160,144],[80,112],`const R=40,a=.55+.2*Math.sin(u*TAU);p.glow(0,-34,R*1.2,C[3],.2);eRing(p,0,-34,R,R*1.08,C[6],a,1);eRing(p,0,-34,R-2,R*1.08-2,C[4],a*.6,1);for(let i=0;i<8;i++){const an=u*TAU+i*TAU/8,ph=Math.sin(an);p.dot(Math.cos(an)*R,-34+Math.sin(an)*R*1.08,WHITE,.8)}const sw=(u*2)%1;for(let i=0;i<20;i++){const an=-1.2+i*.06+sw*6;p.dot(Math.cos(an)*R*.96,-34+Math.sin(an)*R*1.03,C[7],.5*(1-i/20))}`],
+st_stun:["Stun stars","holy",.8,[64,64],[32,48],`for(let i=0;i<3;i++){const a=u*TAU+i*TAU/3;star(p,Math.cos(a)*14,Math.sin(a)*4-14,5,C[6],.95,u*TAU*2)}`],
+st_freeze:["Frozen block","ice",1.0,[64,64],[32,52],`const sh=.55+.15*Math.sin(u*TAU);p.poly([[-16,-4],[-12,-30],[0,-40],[12,-30],[16,-4],[8,0],[-8,0]],C[4],.5);p.poly([[-12,-26],[0,-36],[8,-30],[-4,-6]],C[6],.4);eRing(p,0,-4,16,5,C[6],.8,1);p.line(-8,-30,-2,-10,WHITE,.8);spark(p,-6+((u*2)%1)*14,-26+((u*2)%1)*10,4,WHITE,Math.sin(((u*2)%1)*Math.PI));for(let i=0;i<4;i++)p.dot(-14+i*9,-36+(u+i*.25)%1*8,WHITE,.7)`],
+st_poison:["Poison bubbles","poison",1.0,[64,64],[32,48],`for(let i=0;i<5;i++){const s=(u+i/5)%1,x=Math.sin(i*2.4+s*4)*10,y=-s*34,r=2+s*2.2;eRing(p,x,y,r,r,C[6],Math.sin(s*Math.PI),1);p.dot(x-r*.4,y-r*.4,WHITE,Math.sin(s*Math.PI)*.9)}p.glow(0,-10,16,C[3],.3);`],
+st_slow:["Slow chill","ice",1.0,[64,64],[32,48],`for(let i=0;i<5;i++){const s=(u+i/5)%1,x=Math.sin(i*3.1)*14,y=-s*34+4;spark(p,x,y,3,i%2?WHITE:C[6],Math.sin(s*Math.PI))}eRing(p,0,2,16,5,C[5],.6,1);p.glow(0,-6,16,C[3],.2);`],
+};
+
+for(const [id,[name,pal,dur,size,origin,body]] of Object.entries(LOOP)){
+ const src=`import { mk, spark, star, eRing, crossG } from "./_kit.js";
+import { ease, clamp, TAU, WHITE, rand } from "../../core/index.js";
+const e = mk(${JSON.stringify(name)}, ${JSON.stringify(name)}, ${JSON.stringify(pal)}, ${dur}, (p,u,C)=>{${body}});
+export const meta = { ...e.meta, size:${JSON.stringify(size)}, origin:${JSON.stringify(origin)}, loop:true, bg:"dark" }; export const draw = e.draw;
 `;
  writeFileSync(D+id+".js",src);}
