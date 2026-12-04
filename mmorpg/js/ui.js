@@ -224,7 +224,7 @@ function uiRenderMini(){const k=150/(G.W*TS);mmc.drawImage(G.baked.mini,0,0);
 
 /* ---------- Character creation / start ---------- */
 const CC={hs:0,hc:HAIRC[0]};
-function drawPreview(){const c=$('pv'),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);const sh=charSheet(lookSpec({job:'initiate',wt:'dagger',hs:CC.hs,hc:CC.hc}));g.drawImage(sh,((Date.now()/320)|0)%4*24,0,24,30,0,0,c.width,c.height)}
+function drawPreview(){const c=$('pv'),g=c.getContext('2d');g.imageSmoothingEnabled=true;g.clearRect(0,0,c.width,c.height);const sh=charSheet(lookSpec({job:'initiate',wt:'dagger',hs:CC.hs,hc:CC.hc}));g.drawImage(sh,((Date.now()/320)|0)%4*164,0,164,164,0,0,c.width,c.height)}
 function buildStart(){const sv=loadSave();
  $('hsb').innerHTML=[0,1,2,3].map(i=>'<button class="chip '+(CC.hs===i?'on':'')+'" data-i="'+i+'">ทรง '+(i+1)+'</button>').join('');
  $('hcb').innerHTML=HAIRC.map(c=>'<button class="sw '+(CC.hc===c?'on':'')+'" data-c="'+c+'" style="background:'+c+'"></button>').join('');
