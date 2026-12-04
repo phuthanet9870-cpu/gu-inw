@@ -301,7 +301,7 @@ function update(dt){
  updMobs(dt);
  // warps
  for(const w of G.def.warps){if(Math.hypot(w.x*TS+16-me.x,w.y*TS+16-me.y)<24){const to=MAPS[w.to];loadMap(w.to,w.tx,w.ty);toast('→ '+to.th);netPresenceNow();saveGame();break}}
- updFx(dt);
+ updFx(dt);if(window.sysUpdate)sysUpdate(dt);
  // camera
  G.cam.x=G.W*TS<vw?(G.W*TS-vw)/2:clamp(me.x-vw/2,0,G.W*TS-vw);G.cam.y=G.H*TS<vh?(G.H*TS-vh)/2:clamp(me.y-vh/2,0,G.H*TS-vh);
  // peers smoothing
@@ -376,6 +376,7 @@ function render(){
   ctx.globalAlpha=me.hidden?.45:1;drawPlayer(me.x,me.y,meSpec(),anim,fr,dir,dir==='s'&&me.face.x<-.1,me.name,me.hp,P.maxhp,true,{bubble:me.bubble});ctx.globalAlpha=1;
   if(me.sit){ctx.font='700 11px Kanit';ctx.fillStyle='#bfe4ff';ctx.textAlign='center';ctx.fillText('z z z',me.x,me.y-62)}
   if(me.cast){const s=SKILLS[me.cast.id],p=clamp((G.T-me.cast.start)/(me.cast.end-me.cast.start),0,1);ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(me.x-24,me.y-30,48,7);ctx.fillStyle='#ffd24a';ctx.fillRect(me.x-23,me.y-29,46*p,5);plate(s.n,me.x,me.y-38,'#fff')}}});
+ if(window.sysDrawAllies)sysDrawAllies(list,vis);
  list.sort((a,b)=>a.y-b.y);for(const o of list)o.f();
  for(const f of G.fxs)if(vis(f.x,f.y,160))drawFx(f);
  for(const p of G.projs){const sh=FXN.arrow;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.drawImage(sh.cv,0,0,32,32,-22,-22,44,44);ctx.restore()}

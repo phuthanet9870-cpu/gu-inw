@@ -206,7 +206,7 @@ function updHud(){
   if(!h){im.style.display='none';n.textContent='';cd.style.height=0;el.classList.remove('dim');continue}
   im.style.display='';if(h.t==='skill'){const s=SKILLS[h.id];im.src=skillIcon(h.id);const rem=(me.cd[h.id]||0)-G.T;cd.style.height=rem>0?Math.min(100,rem/(Math.max(s.cd,300)/1000)*100)+'%':'0';n.textContent=me.skills[h.id]?'':'—';el.classList.toggle('dim',!me.skills[h.id]||me.sp<s.sp(me.skills[h.id]||1))}
   else{im.src=itemIcon(h.id);n.textContent=countItem(h.id);cd.style.height=0;el.classList.toggle('dim',!countItem(h.id))}}
- let b='';for(const k in me.buffs){const x=me.buffs[k];if(x.until>G.T&&BUFFS[k])b+='<span class="bf" title="'+BUFFS[k].n+'"><img class="ic" src="'+buffIcon(k)+'"><em>'+Math.ceil(x.until-G.T)+'</em></span>'}
+ let b='';for(const k in me.buffs){const x=me.buffs[k];if(x.until>G.T&&BUFFS[k]&&k!=='sys')b+='<span class="bf" title="'+BUFFS[k].n+'"><img class="ic" src="'+buffIcon(k)+'"><em>'+Math.ceil(x.until-G.T)+'</em></span>'}
  for(const k in me.status)if(me.status[k]>G.T)b+='<span class="bf st" style="border-color:'+STATUS_COL[k]+'"><em>'+STATUS_TH[k]+' '+Math.ceil(me.status[k]-G.T)+'</em></span>';
  if($('buffs').dataset.h!==b){$('buffs').innerHTML=b;$('buffs').dataset.h=b}}
 function uiTick(dt){
