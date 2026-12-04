@@ -1,0 +1,49 @@
+import { writeFileSync } from "node:fs";
+const D = "/home/user/patch-gg/pixelfx/src/fx/skills/";
+// id: [name, palette, duration, body]
+const S = {
+mend:["Mend","heal",1.0,`rune(p,u,C,{r:30,c:4,n:5});motes(p,u,C,{n:14,spread:24,h:70,c:6});const g=env(u,.15,.6);heart(p,0,-34-12*u,7,C[5],g);p.glow(0,-30,28,C[4],.4*g);`],
+heal:["Heal","heal",1.2,`column(p,u,C,{w:20,h:130,c:5});rune(p,u,C,{r:46,c:4});ringOut(p,u,C,{r:52,c:6});motes(p,u,C,{n:22,spread:30,h:100,c:7});crossG(p,0,-40-14*u,9,WHITE,env(u,.15,.6));`],
+cure:["Cure","cyber",1.0,`for(let k=0;k<3;k++){const s=(u*1.4+k/3)%1;eRing(p,0,-6-s*70,22-s*8,6,C[6],Math.sin(s*Math.PI)*env(u,.1,.7));}motes(p,u,C,{n:16,spread:20,h:80,c:7});p.glow(0,-30,34,C[4],.35*env(u));`],
+bless:["Blessing","holy",1.2,`rays(p,u,C,{n:16,y:-30,r1:60,spin:u});p.glow(0,-30,40,C[6],.6*env(u));for(let i=0;i<4;i++){const an=i*TAU/4+u*3;p.dot(Math.cos(an)*34,-30+Math.sin(an)*34,WHITE,env(u));p.glow(Math.cos(an)*34,-30+Math.sin(an)*34,6,C[5],.6*env(u));}motes(p,u,C,{n:12,spread:34,h:90});`],
+agiup:["Increase AGI","leaf",1.0,`for(let k=0;k<4;k++){const s=(u*1.6+k/4)%1,x=-18+k*12;p.line(x,-s*96,x,-s*96-18,C[6],Math.sin(s*Math.PI)*env(u,.1,.75));p.line(x+1,-s*96,x+1,-s*96-12,WHITE,Math.sin(s*Math.PI)*env(u,.1,.75)*.8);}ringOut(p,u,C,{r:34,c:5});motes(p,u,C,{n:14,spread:24,h:70,c:6});`],
+kyrie:["Kyrie Eleison","holy",1.4,`const e=seg(u,0,.25),g=env(u,.2,.75);for(let i=0;i<24;i++){const a0=(i*TAU)/24,a1=((i+1)*TAU)/24;p.arc(0,-34,40*e,3,a0,a1,i%2?C[6]:C[5],g*.8);}p.glow(0,-34,50,C[5],.28*g);for(let i=0;i<8;i++){const an=i*TAU/8+u*2;p.dot(Math.cos(an)*44*e,-34+Math.sin(an)*44*e,WHITE,g);}`],
+sanct:["Sanctuary","holy",1.6,`rune(p,u,C,{r:62,n:8,c:5,sq:.34});rune(p,u,C,{r:40,n:5,c:6,sq:.34,spin:-1});for(let k=0;k<8;k++){const x=-50+k*14,s=(u*1.1+k*.13)%1;p.line(x,-2,x,-2-s*50,C[6],Math.sin(s*Math.PI)*env(u,.15,.8));}motes(p,u,C,{n:20,spread:56,h:70,y:-4});`],
+holyburst:["Holy Burst","holy",1.0,`p.glow(0,-32,16+70*ease.outCubic(seg(u,0,.4)),C[6],.8*(1-seg(u,.3,1)));rays(p,u,C,{n:14,y:-32,r1:72,c:6,spin:u});ringOut(p,u,C,{y:-32,r:56,sq:1,c:6,w:3});`],
+smite:["Smite","holy",1.0,`column(p,u,C,{w:12,h:150,c:6});if(u>.15)p.glow(0,-4,22+30*seg(u,.15,.5),WHITE,.7*(1-seg(u,.45,1)));impact(p,u,C,{t0:.15,r:48});`],
+crush:["Crushing Blow","stone",.8,`slashArc(p,u,C,{r:40,y:-34,a0:-2.6,a1:.4,w:9,c:6});impact(p,u,C,{t0:.35,r:36,c:5,y:-6});`],
+taunt:["Provoke","blood",1.0,`for(let k=0;k<3;k++){ringOut(p,u,C,{y:-34,r:50,sq:1,c:5,d:k*.12,w:2});}const g=env(u,.1,.6);p.rect(-2,-62-4*Math.sin(u*20),4,14,C[6],g);p.disc(0,-44,2.2,C[6],g);p.glow(0,-34,34,C[4],.4*g);`],
+shock:["Shockwave","fire",1.0,`impact(p,u,C,{t0:.05,r:72,c:6});ringOut(p,u,C,{r:80,c:5,d:.12,w:3});for(let i=-5;i<=5;i++){const e=seg(u,.1,.5);p.line(i*9*e,0,i*10*e+rand(i,2)*8,-16*e*rand(i,5),C[4],(1-seg(u,.5,1)));}`],
+sweep:["Sweep","metal",.9,`slashArc(p,u,C,{r:50,y:-30,a0:-3.1,a1:.1,w:8,c:6});slashArc(p,u,C,{r:38,y:-26,a0:-3.0,a1:0,w:5,c:5,flip:1});`],
+aurab:["Aura Blade","electric",1.4,`const g=env(u,.15,.75);for(let i=0;i<7;i++){const x=-24+i*8,h=(28+rand(i,1)*24)*g,w=Math.sin(u*14+i);p.line(x,0,x+w*2,-h,C[5],g);p.line(x+1,0,x+1+w*2,-h*.8,WHITE,g*.8);}p.glow(0,-24,44,C[4],.4*g);orbit(p,u,C,{n:3,r:30,y:-20,c:6});`],
+quick:["Quicken","volt",1.0,`for(let k=0;k<5;k++){const s=(u*2+k*.21)%1,x=-30+k*15;p.line(x,-s*90,x-4,-s*90-26,C[5],Math.sin(s*Math.PI)*env(u,.1,.8));}ringOut(p,u,C,{r:40,c:6});p.glow(0,-30,30,C[4],.3*env(u));`],
+adrenaline:["Adrenaline","blood",1.0,`const b=1+.15*Math.sin(u*TAU*3),g=env(u,.1,.75);p.glow(0,-32,42*b,C[4],.5*g);heart(p,0,-34,13*b,C[5],g*.9);heart(p,0,-34,7*b,C[7],g);ringOut(p,u,C,{y:-34,r:50,sq:1,c:5});motes(p,u,C,{n:12,spread:20,h:70,c:6});`],
+coinstrike:["Mammonite","gold",.9,`const e=seg(u,0,.5);for(let i=0;i<9;i++){const an=i*TAU/9+.3,d=60*ease.outCubic(e)*(.5+rand(i,2)*.5);const x=Math.cos(an)*d,y=-30+Math.sin(an)*d*.8,w=Math.abs(Math.cos(u*16+i));p.ellipse(x,y,5*w+1,5,C[5],1-seg(u,.55,1));p.dot(x,y,WHITE,(1-seg(u,.55,1)));}p.glow(0,-30,30+30*e,C[5],.6*(1-e));`],
+hammerfall:["Hammer Fall","metal",1.0,`const e=seg(u,0,.35);if(e<1){const y=-140+130*e*e;p.rect(-14,y-12,28,18,C[5],1);p.rect(-14,y-12,28,4,WHITE,.9);p.rect(-3,y+6,6,36,C[3],1);}impact(p,u,C,{t0:.35,r:60,c:6});for(let i=0;i<5;i++){const s=seg(u,.35,.9);p.dot((rand(i,1)-.5)*70*s,-30-rand(i,2)*30*Math.sin(s*3)+10*s*s*10,C[7],1-s);p.dot((rand(i,3)-.5)*60*s,-20-rand(i,4)*20*Math.sin(s*3)+20*s*s*10,C[5],1-s);}`],
+sonic:["Sonic Blow","arcane",.9,`for(let i=0;i<5;i++){const e=seg(u,i*.1,i*.1+.25),a=-.5+i*.3,x=Math.cos(a)*40*(i%2?-1:1),y=-34+(i-2)*8;if(e>0&&e<1)p.line(x-18,y-10,x+18,y+10,i%2?WHITE:C[6],1-e);}ringOut(p,u,C,{y:-34,r:44,sq:.55,c:6,d:.25});p.glow(0,-34,40,C[4],.4*env(u));`],
+envenom:["Envenom","poison",1.0,`for(let k=0;k<3;k++){const x=-24+k*24,e=seg(u,k*.08,.4+k*.08);const y=-130+120*e;if(e<1){p.line(x,y,x,y+22,C[6],1);p.disc(x,y+24,2,C[7],1);}else eRing(p,x,0,10*seg(u,.45,.8),3,C[5],1-seg(u,.6,1));}motes(p,u,C,{n:14,spread:30,h:50,y:-4,c:5});p.glow(0,-4,40,C[3],.35*env(u,.3,.7));`],
+volley:["Arrow Volley","wood",.9,`for(let k=0;k<6;k++){const e=seg(u,k*.05,k*.05+.45);if(e<=0||e>=1)continue;const x=-34+k*14,y=-150+146*ease.inQuad?-150+146*e*e:0;p.line(x-3,y-22,x,y,C[6],1);p.tri(x-3,y,x+3,y,x,y+6,WHITE,1);if(e>.9)p.dot(x,0,C[7],1);}ringOut(p,u,C,{r:44,c:5,d:.45});`],
+rain:["Arrow Rain","leaf",1.5,`rune(p,u,C,{r:62,n:6,c:4,sq:.34});for(let i=0;i<28;i++){const s=(u*2.2+rand(i,1))%1,x=(rand(i,2)-.5)*110,y=-4-(.7-Math.min(.7,s))*150;if(s<.7)p.line(x,y-16,x,y,C[6],env(u,.1,.85));else p.dot(x,-4,C[7],(1-(s-.7)/.3)*env(u,.1,.85));}`],
+focus:["Concentration","holy",1.0,`for(let i=0;i<3;i++){const e=1-ease.outCubic(seg(u,i*.06,.7));eRing(p,0,-34,70*e+8,70*e+8,C[4+(i%2)],env(u,.2,.7),2);}p.glow(0,-34,24,C[6],.5*env(u));p.disc(0,-34,2,WHITE,env(u));`],
+falcon:["Blitz Beat","wood",1.0,`const e=seg(u,0,.5),x=-60+60*e,y=-120+90*e;for(let i=1;i<10;i++){p.disc(x-i*5*(1-.2),y-i*4*(1-.3)-0,3-i*.25,C[3+(i%3)],.7-i*.06);}if(e<1){p.tri(x-10,y,x+10,y,x,y+10,C[6],1);p.tri(x-14,y-4,x-2,y,x-8,y-12,C[5],1);p.tri(x+14,y-4,x+2,y,x+8,y-12,C[5],1);}impact(p,u,C,{t0:.5,r:34,c:6,y:-26});`],
+sharparrow:["Sharp Shooting","metal",.9,`const e=seg(u,0,.3);if(e<1){const x=-80+80*e;p.line(x-40,-34,x,-34,C[5],1);p.line(x-40,-35,x,-35,WHITE,.9);p.tri(x,-38,x,-30,x+10,-34,WHITE,1);p.glow(x,-34,12,C[6],.7);}impact(p,u,C,{t0:.3,r:30,c:6,y:-34});for(let i=0;i<6;i++){const s=seg(u,.3,.9);p.line(0,-34,(rand(i,1)-.5)*80*s,-34+(rand(i,2)-.5)*80*s,C[6],(1-s));}`],
+ember:["Fire Bolt","fire",.9,`const e=seg(u,0,.4);if(e<1){const y=-140+120*e*e,x=-30*(1-e);for(let i=1;i<14;i++)p.disc(x+i*1.6,y-i*3.4,4-i*.27,C[2+(i%4)],.8-i*.05);p.disc(x,y,5,C[6],1);p.disc(x,y,2.5,WHITE,1);p.glow(x,y,16,C[5],.6);}impact(p,u,C,{t0:.4,r:52,c:6,y:-4});for(let i=0;i<7;i++){const s=seg(u,.4,1),x=(i-3)*8,h=(24+rand(i,1)*22)*Math.sin(s*Math.PI);p.line(x,0,x+Math.sin(u*30+i)*2,-h,C[5],1);p.line(x,0,x,-h*.6,C[7],1);}`],
+frost:["Cold Bolt","ice",.9,`const e=seg(u,0,.35);for(let i=0;i<5;i++){const x=(i-2)*12;const y=-140+130*e;if(e<1&&i%2==0){shard(p,x,y,Math.PI/2,18,3,C[6],1);}}ringOut(p,u,C,{r:44,c:6,d:.3});const s=seg(u,.35,.9);for(let i=0;i<9;i++){const an=-Math.PI/2+(i-4)*.32,L=(i%2?22:36)*ease.outCubic(s);if(s>0)shard(p,Math.cos(an)*6,0,an,L,4,C[i%2?5:6],env(u,.01,.8));}p.glow(0,-6,30,C[4],.4*(1-seg(u,.5,1)));`],
+gale:["Lightning Bolt","electric",.9,`bolt(p,u,C,{x:-26,seed:1});bolt(p,u,C,{x:0,t0:.15,t1:.4,seed:2});bolt(p,u,C,{x:26,t0:.25,t1:.5,seed:3});impact(p,u,C,{t0:.2,r:58,c:6,y:-2});`],
+pulse:["Soul Strike","arcane",1.0,`for(let i=0;i<5;i++){const e=seg(u,i*.1,i*.1+.4),a=-1.2+i*.6;if(e>0&&e<1){const x=Math.cos(a)*60*e-30*(1-e)*0,y=-34-40*Math.sin(a)*e+0;p.disc(60*e*(i%2?1:-1)+0,-40-(i-2)*6,3,C[6],1);p.glow(60*e*(i%2?1:-1),-40-(i-2)*6,10,C[5],.6);}}p.glow(0,-34,18+40*seg(u,.4,.7),C[5],.6*(1-seg(u,.6,1)));ringOut(p,u,C,{y:-34,r:50,sq:1,c:6,d:.4});`],
+meteor:["Meteor Storm","fire",1.6,`for(let k=0;k<3;k++){const e=fall(p,u,C,{x:-34+k*34,c:6,size:7,t0:k*.18,t1:k*.18+.4,from:-170,y:-6,trail:16});impact(p,u,C,{t0:k*.18+.4,r:46,c:6,y:-4+k*0});}`],
+thunder:["Thunder Storm","electric",1.5,`for(let k=0;k<4;k++){bolt(p,u,C,{x:-48+k*32,t0:k*.18,t1:k*.18+.2,seed:k+3});impact(p,u,C,{t0:k*.18+.1,r:34,c:6,y:-2});}p.glow(0,-100,70,C[3],.25*env(u,.1,.8));`],
+blizzard:["Storm Gust","ice",1.6,`rune(p,u,C,{r:62,n:6,c:5,sq:.34});for(let i=0;i<36;i++){const s=(u*1.6+rand(i,1))%1,x=(rand(i,2)-.5)*120+s*20,y=-4-(1-s)*130;p.dot(x,y,i%4?C[6]:WHITE,Math.sin(s*Math.PI)*env(u,.1,.85));if(i%5==0)shard(p,x,y,Math.PI/2,7,2,C[5],Math.sin(s*Math.PI)*env(u,.1,.85));}p.glow(0,-30,60,C[3],.2*env(u));`],
+hide:["Hiding","shadow",.9,`for(let i=0;i<10;i++){const an=i*TAU/10+rand(i,1),e=ease.outCubic(seg(u,0,.7)),d=e*(14+rand(i,2)*26);p.disc(Math.cos(an)*d,-30+Math.sin(an)*d*.7-e*10,5+4*e,C[2+(i%3)],.7*(1-seg(u,.5,1)));}eRing(p,0,0,28*(1-seg(u,.3,1)),7*(1-seg(u,.3,1)),C[5],.9,2);`],
+cloakb:["Cloaking","shadow",1.2,`const g=env(u,.3,.7);for(let k=0;k<3;k++){eRing(p,0,-30,26+k*8+4*Math.sin(u*9+k),38+k*3,C[3+k],g,2);}for(let i=0;i<12;i++){const s=(u*1.2+rand(i,1))%1;p.dot((rand(i,2)-.5)*50,-60+s*58,C[6],Math.sin(s*Math.PI)*g);}p.glow(0,-30,40,C[4],.3*g);`],
+};
+for(const [id,[name,pal,dur,body]] of Object.entries(S)){
+ const src=`import { eRing, mk, rays, ringOut, motes, column, orbit, slashArc, fall, impact, rune, bolt, heart, crossG, shard } from "./_kit.js";
+import { ease, clamp, TAU, WHITE, rand } from "../../core/index.js";
+const seg=(t,a,b)=>clamp((t-a)/(b-a)), env=(t,a=0.12,b=0.7)=>Math.min(seg(t,0,a),1-seg(t,b,1));
+const e = mk(${JSON.stringify(name)}, ${JSON.stringify(name+" - original skill effect for Runeforge Online")}, ${JSON.stringify(pal)}, ${dur}, (p,u,C)=>{${body}});
+export const meta = e.meta; export const draw = e.draw;
+`;
+ writeFileSync(D+id+".js",src);
+}
+console.log(Object.keys(S).length);

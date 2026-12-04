@@ -99,8 +99,11 @@ function ctxFlash(g,a){if(a<=0)return;g.fillStyle='rgba(220,255,225,'+a+')';g.fi
 /* ---- sheet builder + registration (lazy, so only used skills cost memory/time) ---- */
 function buildFxSheet(id){const fn=FXD[id],c=document.createElement('canvas');c.width=FXC*FXF;c.height=FXC;const g=c.getContext('2d');
  for(let f=0;f<FXF;f++){g.save();g.translate(f*FXC,0);g.beginPath();g.rect(0,0,FXC,FXC);g.clip();g.lineCap='round';try{fn(g,f/(FXF-1))}catch(e){console.warn('fx',id,e)}g.restore()}return c}
-for(const id in FXD){let sh=null;const key='sk_'+id;Object.defineProperty(FXN,key,{enumerable:true,configurable:true,get(){return sh||(sh={cv:buildFxSheet(id),n:FXF,cw:FXC,add:false})}});if(SKILLS[id])SKILLS[id].fx=key}
+/* pixelfx-authored sheets (fx/<id>.png, 160x144 cells): used once loaded, vector version is the fallback */
+const PXC={};
+function pxSheet(id){const m=typeof PXFX!=="undefined"&&PXFX[id];if(!m)return null;let c=PXC[id];if(!c){const img=new Image();c=PXC[id]={img,ok:false,o:{px:true,cv:img,n:m.n,cols:m.cols,cw:160,ch:144,ox:80,oy:112,add:false}};img.onload=()=>{c.ok=true};img.src='fx/'+id+'.png'}return c.ok?c.o:null}
+for(const id in FXD){let sh=null;const key='sk_'+id;Object.defineProperty(FXN,key,{enumerable:true,configurable:true,get(){const px=pxSheet(id);if(px)return px;return sh||(sh={cv:buildFxSheet(id),n:FXF,cw:FXC,add:false})}});if(SKILLS[id])SKILLS[id].fx=key}
 /* passives have no cast: play their flourish when the skill is learned */
 const _learn=learnSkill;learnSkill=function(id){const before=me.skills[id]|0;const r=_learn(id);if(SKILLS[id]&&SKILLS[id].t==='passive'&&(me.skills[id]|0)>before)sprFx('sk_'+id,me.x,me.y-8,120,.9,0,true);return r};
 /* pre-build in idle time so the first cast never hitches */
-(function warm(){const ids=Object.keys(FXD);let i=0;const step=()=>{if(i>=ids.length)return;void FXN['sk_'+ids[i++]];setTimeout(step,60)};setTimeout(step,1500)})();
+(function warm(){const ids=Object.keys(FXD);let i=0;const step=()=>{if(i>=ids.length)return;{const k=ids[i++];void FXN['sk_'+k];if(typeof PXFX!=="undefined"&&PXFX[k])pxSheet(k)};setTimeout(step,60)};setTimeout(step,1500)})();
